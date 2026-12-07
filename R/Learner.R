@@ -39,7 +39,18 @@ LearnerRegrQuantregForest <- R6::R6Class(
 
     .predict = function(task) {
       newdata <- task$data(cols = task$feature_names)
-      response <- stats::predict(self$model, newdata = as.data.frame(newdata), what = mean)
+
+      response <- stats::predict(
+        self$model,
+        newdata = as.data.frame(newdata),
+        what = function(x) {
+          if (all(is.na(x))) {
+            stop("NA values in prediction. Cannot compute mean.")
+          }
+          mean(x, na.rm = TRUE)
+        }
+      )
+
       list(response = response)
     }
   )
