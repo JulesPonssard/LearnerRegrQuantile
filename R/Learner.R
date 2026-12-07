@@ -13,7 +13,9 @@ LearnerRegrQuantregForest <- R6::R6Class(
   public = list(
     initialize = function() {
       param_set <- paradox::ps(
-        ntree = paradox::p_int(1, default = 500, tags = "train")
+        ntree = paradox::p_int(1, default = 500, tags = "train"),
+        nodesize = paradox::p_int(1, default = 5, tags = "train"),
+        mtry = paradox::p_int(1, tags = "train")
       )
 
       super$initialize(

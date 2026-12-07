@@ -24,7 +24,7 @@ The learner inherits from \code{mlr3::LearnerRegr}.
 Its default ID is \code{regr.quantregForest}, and its prediction type
 is \code{response}.
 }
-\section{Hyperparameter}{
+\section{Hyperparameters}{
 \describe{
   \item{\code{ntree}}{
     Number of trees in the forest. It must be an integer greater than or
@@ -33,7 +33,34 @@ is \code{response}.
     Set it with \code{learner$param_set$values <- list(ntree = 100L)}.
     If it is not set, the underlying package uses its default.
   }
+  \item{\code{nodesize}}{
+    Minimum size of terminal nodes. It must be an integer greater than
+    or equal to 1. The default for regression is 5.
+    Larger values produce smaller trees and less local predictions.
+  }
+  \item{\code{mtry}}{
+    Number of features randomly considered at each split. It must be
+    a positive integer and should not exceed the number of features.
+    When omitted, the underlying package uses
+    \code{max(floor(p / 3), 1)}, where \code{p} is the number of features.
+    Leave this parameter unset to use that default; do not assign
+    \code{NULL} as its value.
+  }
 }
+}
+\section{Regularization}{
+The \code{nodesize} parameter controls tree complexity.
+Increasing it produces smaller trees, which can reduce overfitting,
+but excessively large values can cause underfitting.
+
+The \code{mtry} parameter controls the randomness of feature selection
+at each split. It influences both the strength of individual trees and
+the dependence between trees. Its best value depends on the data.
+
+The \code{ntree} parameter mainly controls prediction stability and
+computational cost rather than the complexity of individual trees.
+Hyperparameters can be selected using cross-validation on training data;
+evaluate the selected model on separate test data or with nested resampling.
 }
 \section{Training and prediction}{
 \describe{
@@ -58,7 +85,7 @@ train_ids <- sample(task$row_ids, size = 24L)
 test_ids <- setdiff(task$row_ids, train_ids)
 
 learner <- LearnerRegrQuantregForest$new()
-learner$param_set$values <- list(ntree = 100L)
+learner$param_set$values <- list(ntree = 100L, nodesize = 5L, mtry = 3L)
 
 learner$train(task, row_ids = train_ids)
 prediction <- learner$predict(task, row_ids = test_ids)
@@ -69,5 +96,6 @@ prediction$score(mlr3::msr("regr.mse"))
 }
 \seealso{
 \code{\link[quantregForest:quantregForest]{quantregForest}},
+\code{\link[randomForest:randomForest]{randomForest}},
 \code{\link[mlr3:LearnerRegr]{LearnerRegr}}
 }
