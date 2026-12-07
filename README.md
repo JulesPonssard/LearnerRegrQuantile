@@ -64,6 +64,10 @@ prediction$score(mlr3::msr("regr.mse"))
 The `ntree` hyperparameter controls the number of trees. It must be an
 integer greater than or equal to 1. If it is not set, the default is 500.
 
+The `nodesize` hyperparameter controls the minimum size of terminal nodes. It must be an integer greater than or equal to 1. If it is not set, the default for regression is 5. Larger values produce smaller, less complex trees.
+
+The `mtry` hyperparameter controls the number of features randomly considered at each split. It must be an integer between 1 and the number of features. If it is not set, the default for regression is max(floor(p / 3), 1), where p is the number of features.
+
 The current learner accepts integer and numeric features without missing
 values. It is designed for regression, so the target must be numeric.
 The train/test split above is a small usage example; cross-validation
